@@ -42,6 +42,27 @@ test_that("binomial with cbind response works", {
 
 })
 
+test_that("powerSim and powerCurve count rows correctly for cbind binomial", {
+
+    glm_b <- glm_bin2
+    coef(glm_b) <- coef(glm_b)
+    expect_equal(powerSim(glm_b, nsim=2)$nrow, nrow(simdata))
+
+    glmm_b <- glmm_bin2
+    fixef(glmm_b) <- fixef(glmm_b)
+    expect_equal(powerSim(glmm_b, nsim=2)$nrow, nrow(simdata))
+
+    pc_b <- powerCurve(glmm_b, nsim=2, breaks=c(3, 5))
+    expect_equal(summary(pc_b)$nrow, c(9, 15))
+
+    glm_int <- glm(cbind(z, 10) ~ 1, family="binomial", data=simdata)
+    coef(glm_int) <- coef(glm_int)
+    ps_one <- powerSim(glm_int, test=fixed("(Intercept)"), nsim=1,
+                       fitOpts=list(subset=c(TRUE, rep(FALSE, nrow(simdata) - 1))))
+    expect_equal(ps_one$nrow, 1)
+
+})
+
 ## proportion response
 
 zweight <- rep(10, nrow(simdata))

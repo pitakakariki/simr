@@ -62,7 +62,7 @@ powerSim <- function(
 
         # how many rows?
         ss <- fitOpts$subset
-        nrow <<- length(if(is.null(ss)) y else y[ss])
+        nrow <<- if(is.null(ss)) NROW(y) else length(seq_len(NROW(y))[ss])
 
         # fit <- doFit(y, fit, [opts])
         tag(z <- do.call(doFit, c(list(y, fit), fitOpts)), tag="Fitting")
